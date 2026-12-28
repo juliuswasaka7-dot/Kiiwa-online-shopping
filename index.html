@@ -187,7 +187,6 @@ padding:25px 12px;
 </nav>
 </header>
 
-Category
 <!-- HOMEPAGE BANNER -->
 <div class="hero" id="home">
 <div>
@@ -279,9 +278,11 @@ Category
 
 <!-- PRODUCTS -->
 <section id="products">
+  <div class="products">
 
 <div class="search-area">
 <input type="search" id="searchInput" placeholder="Search for products...">
+  <h2 class="section-title">NEW PRODUCTS FROM KIIWA</h2>
 </div>
 
 <div class="product" data-name="smartphone">
@@ -506,9 +507,6 @@ CONTACT US ON WHATSAPP
 </section>
 <!-- END KIIWA TEAM SECTION -->
 
-  </div>
-</section>
-
 <footer>
 <h3 style="color:#e7bd55">KIIWA ONLINE SHOPPING</h3>
 <p>Technology Meets Quality.</p>
@@ -568,8 +566,9 @@ let total = 0;
 let count = 0;
 
 if(cart.length === 0) {
-container.innerHTML = '<div class="empty">Your cart is empty. Start shopping!</div>';
-} else {
+alert("Your cart is empty. Add products first.");
+return;
+}
 
 container.innerHTML = cart.map((item,index) => {
 
