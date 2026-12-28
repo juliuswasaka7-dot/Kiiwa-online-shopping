@@ -129,6 +129,11 @@ let products = [];
 function el(id){return document.getElementById(id)}
 
 async function login(){
+  if (!db) {
+  el("loginStatus").textContent =
+    "Login unavailable: Supabase library is not loaded.";
+  return;
+  }
 const email=el("email").value.trim();
 const password=el("password").value;
 const button=el("loginButton");
