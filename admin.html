@@ -11,7 +11,7 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif;padding:15px}
+body{margin:0;padding:15px;background:#101010;color:white;font-family:Arial,sans-serif}
 .container{max-width:850px;margin:auto}
 h1,h2,h3{color:#e7bd55}
 h1{text-align:center}
@@ -19,19 +19,19 @@ h1{text-align:center}
 input,textarea,select,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;font-size:15px}
 input,textarea,select{background:#111;color:white;border:1px solid #555}
 button{background:#d5aa42;color:#111;border:0;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#444;color:white}
 .danger{background:#a83232;color:white}
-.product{padding:13px;border:1px solid #555;border-radius:9px;margin:12px 0}
-.product img{width:120px;height:120px;object-fit:contain;display:block;background:#111}
 #dashboard{display:none}
 #loginStatus,#status{white-space:pre-wrap;color:#e7bd55}
 label{display:block;color:#e7bd55;margin-top:12px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .stat{background:#111;border:1px solid #d5aa42;padding:15px;border-radius:9px;text-align:center}
 .stat strong{display:block;font-size:24px;color:#e7bd55;margin-top:8px}
+.product{padding:13px;border:1px solid #555;border-radius:9px;margin:12px 0}
+.product img{width:120px;height:120px;object-fit:contain;background:#111}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.actions button{flex:1;min-width:110px}
+.actions button{flex:1;min-width:90px}
 @media(max-width:450px){body{padding:9px}.box{padding:12px}}
 </style>
 </head>
@@ -46,8 +46,8 @@ label{display:block;color:#e7bd55;margin-top:12px}
 <h2>Administrator Login</h2>
 <input id="email" type="email" placeholder="Administrator email" autocomplete="username">
 <input id="password" type="password" placeholder="Administrator password" autocomplete="current-password">
-<button id="loginButton" onclick="login()">LOGIN</button>
-<p id="loginStatus"></p>
+<button id="loginButton" type="button">LOGIN</button>
+<p id="loginStatus">Enter your administrator details.</p>
 </div>
 
 <div id="dashboard">
@@ -89,100 +89,173 @@ label{display:block;color:#e7bd55;margin-top:12px}
 <label>Product picture</label>
 <input id="image" type="file" accept="image/*">
 
-<button id="saveButton" onclick="saveProduct()">SAVE PRODUCT</button>
-<button class="secondary" onclick="resetForm()">CLEAR FORM</button>
+<button id="saveButton" type="button">SAVE PRODUCT</button>
+<button id="clearButton" class="secondary" type="button">CLEAR FORM</button>
 <p id="status"></p>
 </div>
 
 <div class="box">
 <h2>Manage Products</h2>
-<input id="search" placeholder="Search products..." oninput="displayProducts()">
-<button class="secondary" onclick="loadProducts()">REFRESH PRODUCTS</button>
-<div id="productList">Loading products...</div>
+<input id="search" placeholder="Search products...">
+<button id="refreshButton" class="secondary" type="button">REFRESH PRODUCTS</button>
+<div id="productList">Products will appear here.</div>
 </div>
 
-<button class="danger" onclick="logout()">LOG OUT</button>
+<button id="logoutButton" class="danger" type="button">LOG OUT</button>
 </div>
 </div>
 
 <script>
-  let db = null;
+"use strict";
 
-if (window.supabase && window.supabase.createClient) {
-  db = window.supabase.createClient(
-    "https://kvidafzibchbbmwwkfjk.supabase.co",
-    "sb_publishable_Fpo5zrlhPva-Al8L74bjxw_wfFtaKdO"
-  );
-} else {
-  document.getElementById("loginStatus").textContent =
-    "ERROR: Supabase library failed to load. Check your internet connection.";
-}
+const SUPABASE_URL =
+"https://kvidafzibchbbmwwkfjk.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_Fpo5zrlhPva-Al8L74bjxw_wfFtaKdO";
 
 const ADMIN_USER_IDS = [
-"357e1c68-8e06-46ca-a47a-987fb5a2a9d6",
-"2459dc37-e646-4cde-8c23-251bbbeb82ff"
+"64e73ae8-b6d9-4c95-b286-1bf85fef4f4b"
 ];
 
-let editingId = null;
+const el = id => document.getElementById(id);
+
+let db = null;
 let products = [];
-
-function el(id){return document.getElementById(id)}
-
-async function login(){
-  if (!db) {
-  el("loginStatus").textContent =
-    "Login unavailable: Supabase library is not loaded.";
-  return;
-  }
-const email=el("email").value.trim();
-const password=el("password").value;
-const button=el("loginButton");
-
-if(!email||!password){
-el("loginStatus").textContent="Enter your email and password.";
-return;
-}
-
-button.disabled=true;
-el("loginStatus").textContent="Signing in...";
-
-try{
-const {data,error}=await db.auth.signInWithPassword({email,password});
-if(error) throw error;
-
-if(!data.user || !ADMIN_USER_IDS.includes(data.user.id)){
-await db.auth.signOut();
-throw new Error("This account is not authorized.");
-}
-
-await showDashboard();
-}catch(error){
-el("loginStatus").textContent="Login failed: "+error.message;
-}finally{
-button.disabled=false;
-}
-}
-
-async function checkLogin(){
-try{
-const {data,error}=await db.auth.getUser();
-if(error||!data.user) return showLogin();
-
-if(!ADMIN_USER_IDS.includes(data.user.id)){
-await db.auth.signOut();
-return showLogin("Account is not authorized as KIIWA administrator.");
-}
-
-await showDashboard();
-}catch(error){
-showLogin(error.message);
-}
-}
+let editingId = null;
+let loginLocked = false;
+let failedAttempts = 0;
+let lockoutTimer = null;
 
 function showLogin(message=""){
 el("loginBox").style.display="block";
 el("dashboard").style.display="none";
 el("loginStatus").textContent=message;
+}
+
+function showError(message){
+el("loginStatus").textContent=message;
+}
+
+function startLockout(){
+let seconds=30;
+
+loginLocked=true;
+el("email").disabled=true;
+el("password").disabled=true;
+el("loginButton").disabled=true;
+
+showError("Too many failed login details. Login disabled for 30 seconds.");
+
+lockoutTimer=setInterval(()=>{
+seconds--;
+
+if(seconds<=0){
+clearInterval(lockoutTimer);
+lockoutTimer=null;
+loginLocked=false;
+failedAttempts=0;
+
+el("email").disabled=false;
+el("password").disabled=false;
+el("loginButton").disabled=false;
+
+showError("You can try logging in again.");
+}else{
+showError("Login disabled. Try again in "+seconds+" seconds.");
+}
+},1000);
+}
+
+async function login(){
+
+if(loginLocked)return;
+
+if(!db){
+showError("Supabase failed to load. Check your internet connection.");
+return;
+}
+
+const email=el("email").value.trim();
+const password=el("password").value;
+const button=el("loginButton");
+
+if(!email||!password){
+showError("Enter your email and password.");
+return;
+}
+
+button.disabled=true;
+showError("Checking login details...");
+
+try{
+
+const {data,error}=await db.auth.signInWithPassword({
+email,
+password
+});
+
+if(error)throw error;
+
+if(!data.user||!ADMIN_USER_IDS.includes(data.user.id)){
+await db.auth.signOut();
+throw new Error("This account is not authorised as KIIWA administrator.");
+}
+
+failedAttempts=0;
+showError("Login successful.");
+await showDashboard();
+
+}catch(error){
+
+failedAttempts++;
+
+if(failedAttempts>=1){
+startLockout();
+}else{
+showError("Login failed: "+error.message);
+}
+
+}finally{
+
+if(!loginLocked){
+button.disabled=false;
+}
+
+}
+}
+
+async function checkLogin(){
+
+if(!db){
+showLogin("Supabase library failed to load. Check internet and reload.");
+return;
+}
+
+try{
+
+const {data,error}=await db.auth.getSession();
+
+if(error)throw error;
+
+const user=data.session?.user;
+
+if(!user){
+showLogin("Enter your administrator email and password.");
+return;
+}
+
+if(!ADMIN_USER_IDS.includes(user.id)){
+await db.auth.signOut();
+showLogin("This account is not authorised.");
+return;
+}
+
+await showDashboard();
+
+}catch(error){
+showLogin("Session error: "+error.message);
+}
 }
 
 async function showDashboard(){
@@ -211,6 +284,7 @@ el("status").textContent="";
 }
 
 async function saveProduct(){
+
 const name=el("productName").value.trim();
 const description=el("description").value.trim();
 const price=Number(el("price").value);
@@ -219,18 +293,20 @@ const stock=Number(el("stock").value);
 const file=el("image").files[0];
 const button=el("saveButton");
 
-if(!name||el("price").value===""||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0){
-alert("Enter a valid name, price and stock quantity.");
+if(!name||el("price").value===""||
+!Number.isFinite(price)||price<0||
+!Number.isInteger(stock)||stock<0){
+el("status").textContent="Enter a valid name, price and stock quantity.";
 return;
 }
 
 if(editingId===null&&!file){
-alert("Please select a product picture.");
+el("status").textContent="Please select a product picture.";
 return;
 }
 
 if(file&&!file.type.startsWith("image/")){
-alert("Select a valid image.");
+el("status").textContent="Select a valid image.";
 return;
 }
 
@@ -238,17 +314,30 @@ button.disabled=true;
 el("status").textContent="Saving product...";
 
 try{
+
 let image_url=null;
 
 if(file){
-const extension=file.name.includes(".")?file.name.split(".").pop().toLowerCase():"jpg";
+
+const extension=file.name.includes(".")
+?file.name.split(".").pop().toLowerCase()
+:"jpg";
+
 const safeName=name.toLowerCase().replace(/[^a-z0-9]+/g,"-");
 const path=safeName+"-"+Date.now()+"."+extension;
 
-const {error:uploadError}=await db.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});
-if(uploadError) throw uploadError;
+const {error:uploadError}=await db.storage
+.from("product-images")
+.upload(path,file,{
+upsert:false,
+contentType:file.type
+});
 
-image_url=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+if(uploadError)throw uploadError;
+
+image_url=db.storage
+.from("product-images")
+.getPublicUrl(path).data.publicUrl;
 }
 
 const product={
@@ -260,16 +349,13 @@ stock,
 is_available:el("availability").value==="true"
 };
 
-if(image_url) product.image_url=image_url;
+if(image_url)product.image_url=image_url;
 
-let result;
-if(editingId!==null){
-result=await db.from("products").update(product).eq("id",editingId);
-}else{
-result=await db.from("products").insert(product);
-}
+const result=editingId!==null
+?await db.from("products").update(product).eq("id",editingId)
+:await db.from("products").insert(product);
 
-if(result.error) throw result.error;
+if(result.error)throw result.error;
 
 resetForm();
 el("status").textContent="Product saved successfully!";
@@ -283,31 +369,41 @@ button.disabled=false;
 }
 
 async function loadProducts(){
+
 el("productList").textContent="Loading products...";
 
 try{
-const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
-if(error) throw error;
+
+const {data,error}=await db.from("products")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error)throw error;
 
 products=data||[];
-displayProducts();
 
 el("totalProducts").textContent=products.length;
 el("availableProducts").textContent=products.filter(p=>p.is_available).length;
 el("hiddenProducts").textContent=products.filter(p=>!p.is_available).length;
 el("lowStock").textContent=products.filter(p=>Number(p.stock)<=5).length;
 
+displayProducts();
+
 }catch(error){
-el("productList").textContent="Loading failed: "+error.message;
+el("productList").textContent="Could not load products: "+error.message;
 }
 }
 
 function displayProducts(){
+
 const list=el("productList");
 const search=el("search").value.toLowerCase();
+
 list.innerHTML="";
 
-const filtered=products.filter(p=>(p.name||"").toLowerCase().includes(search));
+const filtered=products.filter(p=>
+(p.name||"").toLowerCase().includes(search)
+);
 
 if(!filtered.length){
 list.textContent="No matching products found.";
@@ -315,6 +411,7 @@ return;
 }
 
 filtered.forEach(p=>{
+
 const item=document.createElement("div");
 item.className="product";
 
@@ -330,7 +427,12 @@ item.appendChild(img);
 }
 
 const details=document.createElement("p");
-details.textContent="UGX "+Number(p.price).toLocaleString("en-UG")+" | "+(p.category||"No category")+" | Stock: "+p.stock+" | "+(p.is_available?"Available":"Hidden");
+details.textContent=
+"UGX "+Number(p.price).toLocaleString("en-UG")+
+" | "+(p.category||"No category")+
+" | Stock: "+p.stock+
+" | "+(p.is_available?"Available":"Hidden");
+
 item.appendChild(details);
 
 const actions=document.createElement("div");
@@ -355,10 +457,12 @@ actions.appendChild(del);
 
 item.appendChild(actions);
 list.appendChild(item);
+
 });
 }
 
 function editProduct(p){
+
 editingId=p.id;
 el("productName").value=p.name||"";
 el("description").value=p.description||"";
@@ -369,23 +473,66 @@ el("availability").value=String(p.is_available);
 el("image").value="";
 el("formTitle").textContent="Edit Product";
 el("saveButton").textContent="UPDATE PRODUCT";
+
 window.scrollTo({top:0,behavior:"smooth"});
 }
 
 async function toggleProduct(p){
-const {error}=await db.from("products").update({is_available:!p.is_available}).eq("id",p.id);
-if(error){alert(error.message);return;}
+
+try{
+
+const {error}=await db.from("products")
+.update({is_available:!p.is_available})
+.eq("id",p.id);
+
+if(error)throw error;
+
 await loadProducts();
+
+}catch(error){
+alert("Update failed: "+error.message);
+}
 }
 
 async function deleteProduct(id){
+
 if(!confirm("Delete this product permanently?"))return;
-const {error}=await db.from("products").delete().eq("id",id);
-if(error){alert(error.message);return;}
+
+try{
+
+const {error}=await db.from("products")
+.delete().eq("id",id);
+
+if(error)throw error;
+
 await loadProducts();
+
+}catch(error){
+alert("Delete failed: "+error.message);
+}
 }
 
+function start(){
+
+if(!window.supabase||!window.supabase.createClient){
+showLogin("Supabase library did not load. Check your internet connection and reload.");
+return;
+}
+
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+el("loginButton").addEventListener("click",login);
+el("saveButton").addEventListener("click",saveProduct);
+el("clearButton").addEventListener("click",resetForm);
+el("refreshButton").addEventListener("click",loadProducts);
+el("logoutButton").addEventListener("click",logout);
+el("search").addEventListener("input",displayProducts);
+
 checkLogin();
+}
+
+start();
 </script>
+
 </body>
 </html>
