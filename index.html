@@ -380,21 +380,10 @@ Category
 </div>
 
 <div class="product" data-name="televisions">
-<img src="television.jpeg" alt="Televisions">
-<h3>Televisions</h3>
-<p>Quality televisions</p>
-<div class="price">UGX 270,000</div>
-<button class="add-btn" onclick="addToCart('Televisions',270000)">ADD TO CART</button>
-</div>
-
-<div class="product" data-name="sounds hoofers">
-<img src="sounds.jpeg" alt="Sounds Hoofers">
-<h3>Sounds (Hoofers)</h3>
-<p>Quality sound systems</p>
-<div class="price">UGX 250,000</div>
-<button class="add-btn" onclick="addToCart('Sounds (Hoofers)',250000)">ADD TO CART</button>
-</div>
-
+<p id="productsLoading" style="color:#d5aa42;text-align:center;">
+Loading KIIWA products...
+</p>
+  
 </div>
 </section>
   <section id="services">
@@ -655,3 +644,89 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+    
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const KIIWA_SUPABASE_URL = "https://kvidafzibchbbmwwkfjk.supabase.co";
+
+const KIIWA_SUPABASE_KEY = "sb_publishable_Fpo5zrlhPva-Al8L74bjxw_wfFtaKdO";
+
+const kiiwaDB = window.supabase.createClient(
+  KIIWA_SUPABASE_URL,
+  KIIWA_SUPABASE_KEY
+);
+
+async function loadKiiwaProducts() {
+  const grid = document.getElementById("productsGrid");
+
+  if (!grid) return;
+
+  grid.innerHTML = "Loading KIIWA products...";
+
+  const { data, error } = await kiiwaDB
+    .from("products")
+    .select("id, name, description, price, image_url, category, stock, is_available")
+    .eq("is_available", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("KIIWA product loading error:", error);
+    grid.innerHTML =
+      '<p style="color:#d5aa42;text-align:center;">Unable to load products. Please try again later.</p>';
+    return;
+  }
+
+  grid.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    grid.innerHTML =
+      '<p style="color:#d5aa42;text-align:center;">New products coming soon!</p>';
+    return;
+  }
+
+  data.forEach(product => {
+    const card = document.createElement("div");
+    card.className = "product";
+    card.dataset.name = (product.name || "").toLowerCase();
+
+    if (product.image_url) {
+      const img = document.createElement("img");
+      img.src = product.image_url;
+      img.alt = product.name || "KIIWA product";
+      img.loading = "lazy";
+      card.appendChild(img);
+    }
+
+    const name = document.createElement("h3");
+    name.textContent = product.name || "Unnamed product";
+    card.appendChild(name);
+
+    const description = document.createElement("p");
+    description.textContent = product.description || "";
+    card.appendChild(description);
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent =
+      "UGX " + Number(product.price || 0).toLocaleString("en-UG");
+    card.appendChild(price);
+
+    const button = document.createElement("button");
+    button.className = "add-btn";
+    button.textContent = "Add to Cart";
+
+    button.addEventListener("click", function () {
+      addToCart(product.name, Number(product.price));
+    });
+
+    card.appendChild(button);
+    grid.appendChild(card);
+  });
+}
+
+loadKiiwaProducts();
+</script>
+
+</body>
+  </html>
