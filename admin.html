@@ -5,34 +5,79 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101010">
+<meta name="description" content="KIIWA administrator dashboard">
 <title>KIIWA ADMIN DASHBOARD</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:15px;background:#101010;color:white;font-family:Arial,sans-serif}
-.container{max-width:850px;margin:auto}
+body{
+  margin:0;padding:15px;background:#101010;color:#fff;
+  font-family:Arial,sans-serif
+}
+.container{max-width:900px;margin:auto}
 h1,h2,h3{color:#e7bd55}
-h1{text-align:center}
-.box{background:#202020;padding:18px;border:1px solid #444;border-radius:12px;margin:18px 0}
-input,textarea,select,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;font-size:15px}
-input,textarea,select{background:#111;color:white;border:1px solid #555}
-button{background:#d5aa42;color:#111;border:0;font-weight:bold;cursor:pointer}
+h1{text-align:center;font-size:27px}
+.subtitle{text-align:center;color:#aaa}
+.box{
+  background:#202020;padding:18px;border:1px solid #444;
+  border-radius:12px;margin:18px 0
+}
+input,textarea,select,button{
+  width:100%;padding:13px;margin:7px 0;
+  border-radius:7px;font-size:15px
+}
+input,textarea,select{
+  background:#111;color:white;border:1px solid #555
+}
+textarea{min-height:90px;resize:vertical}
+button{
+  background:#d5aa42;color:#111;border:0;
+  font-weight:bold;cursor:pointer
+}
 button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#444;color:white}
 .danger{background:#a83232;color:white}
+.success{background:#237b45;color:white}
+label{display:block;color:#e7bd55;margin-top:12px}
 #dashboard{display:none}
 #loginStatus,#status{white-space:pre-wrap;color:#e7bd55}
-label{display:block;color:#e7bd55;margin-top:12px}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:#111;border:1px solid #d5aa42;padding:15px;border-radius:9px;text-align:center}
-.stat strong{display:block;font-size:24px;color:#e7bd55;margin-top:8px}
-.product{padding:13px;border:1px solid #555;border-radius:9px;margin:12px 0}
-.product img{width:120px;height:120px;object-fit:contain;background:#111}
+.stats{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px
+}
+.stat{
+  background:#111;border:1px solid #d5aa42;
+  padding:15px;border-radius:9px;text-align:center
+}
+.stat strong{
+  display:block;font-size:24px;color:#e7bd55;margin-top:8px
+}
+.product{
+  padding:13px;border:1px solid #555;
+  border-radius:9px;margin:12px 0;overflow:hidden
+}
+.product img{
+  width:120px;height:120px;object-fit:contain;
+  background:#111;border-radius:7px
+}
+.product-details{color:#bbb;font-size:14px;line-height:1.7}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.actions button{flex:1;min-width:90px}
-@media(max-width:450px){body{padding:9px}.box{padding:12px}}
+.actions button{flex:1;min-width:85px}
+.preview{
+  display:none;width:140px;height:140px;
+  object-fit:contain;background:#111;margin:10px 0;
+  border-radius:8px;border:1px solid #555
+}
+.status-note{color:#aaa;font-size:12px;line-height:1.6}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap}
+.top-actions button{flex:1}
+hr{border:0;border-top:1px solid #444;margin:18px 0}
+@media(max-width:450px){
+  body{padding:9px}
+  .box{padding:12px}
+  .actions button{min-width:75px;font-size:13px}
+}
 </style>
 </head>
 
@@ -40,73 +85,139 @@ label{display:block;color:#e7bd55;margin-top:12px}
 <div class="container">
 
 <h1>KIIWA ADMIN DASHBOARD</h1>
-<p style="text-align:center;color:#ccc">Manage KIIWA ONLINE SHOPPING</p>
+<p class="subtitle">Manage KIIWA ONLINE SHOPPING</p>
 
+<!-- LOGIN -->
 <div class="box" id="loginBox">
-<h2>Administrator Login</h2>
-<input id="email" type="email" placeholder="Administrator email" autocomplete="username">
-<input id="password" type="password" placeholder="Administrator password" autocomplete="current-password">
-<button id="loginButton" type="button">LOGIN</button>
-<p id="loginStatus">Enter your administrator details.</p>
+  <h2>Administrator Login</h2>
+
+  <label>Email address</label>
+  <input id="email" type="email" placeholder="Administrator email"
+  autocomplete="username">
+
+  <label>Password</label>
+  <input id="password" type="password"
+  placeholder="Administrator password"
+  autocomplete="current-password">
+
+  <button id="loginButton" type="button">LOGIN</button>
+  <p id="loginStatus">Enter your administrator details.</p>
 </div>
 
+<!-- DASHBOARD -->
 <div id="dashboard">
 
-<div class="box">
-<h2>Dashboard Overview</h2>
-<div class="stats">
-<div class="stat">Total Products<strong id="totalProducts">0</strong></div>
-<div class="stat">Available<strong id="availableProducts">0</strong></div>
-<div class="stat">Hidden<strong id="hiddenProducts">0</strong></div>
-<div class="stat">Low Stock<strong id="lowStock">0</strong></div>
-</div>
-</div>
+  <div class="box">
+    <h2>Dashboard Overview</h2>
 
-<div class="box">
-<h2 id="formTitle">Add New Product</h2>
+    <div class="stats">
+      <div class="stat">Total Products
+        <strong id="totalProducts">0</strong>
+      </div>
+      <div class="stat">Available
+        <strong id="availableProducts">0</strong>
+      </div>
+      <div class="stat">Hidden
+        <strong id="hiddenProducts">0</strong>
+      </div>
+      <div class="stat">Low Stock
+        <strong id="lowStock">0</strong>
+      </div>
+    </div>
 
-<label>Product name</label>
-<input id="productName" placeholder="Product name">
+    <button id="refreshButton" class="secondary">
+      REFRESH DASHBOARD
+    </button>
+  </div>
 
-<label>Description</label>
-<textarea id="description" placeholder="Product description"></textarea>
+  <!-- PRODUCT FORM -->
+  <div class="box">
+    <h2 id="formTitle">Add New Product</h2>
 
-<label>Price in UGX</label>
-<input id="price" type="number" min="0" placeholder="Price">
+    <label>Product name</label>
+    <input id="productName" maxlength="120"
+    placeholder="Enter product name">
 
-<label>Category</label>
-<input id="category" placeholder="Example: Smartphones">
+    <label>Description</label>
+    <textarea id="description" maxlength="2000"
+    placeholder="Describe your product"></textarea>
 
-<label>Stock quantity</label>
-<input id="stock" type="number" min="0" value="1">
+    <label>Price in UGX</label>
+    <input id="price" type="number" min="0" step="1"
+    placeholder="Enter price">
 
-<label>Availability</label>
-<select id="availability">
-<option value="true">Available</option>
-<option value="false">Hidden</option>
-</select>
+    <label>Category</label>
+    <select id="category">
+      <option value="">Select category</option>
+      <option>Smartphones</option>
+      <option>Radios</option>
+      <option>Cameras</option>
+      <option>LED Bulbs</option>
+      <option>Earphones</option>
+      <option>Headsets</option>
+      <option>Sounds</option>
+      <option>Televisions</option>
+      <option>USB</option>
+      <option>Microphone</option>
+      <option>Solar</option>
+      <option>Wires</option>
+      <option>Others</option>
+      <option>Services</option>
+    </select>
 
-<label>Product picture</label>
-<input id="image" type="file" accept="image/*">
+    <label>Stock quantity</label>
+    <input id="stock" type="number" min="0" step="1" value="1">
 
-<button id="saveButton" type="button">SAVE PRODUCT</button>
-<button id="clearButton" class="secondary" type="button">CLEAR FORM</button>
-<p id="status"></p>
-</div>
+    <label>Product availability</label>
+    <select id="availability">
+      <option value="true">Available</option>
+      <option value="false">Hidden</option>
+    </select>
 
-<div class="box">
-<h2>Manage Products</h2>
-<input id="search" placeholder="Search products...">
-<button id="refreshButton" class="secondary" type="button">REFRESH PRODUCTS</button>
-<div id="productList">Products will appear here.</div>
-</div>
+    <label>Product picture</label>
+    <input id="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
 
-<button id="logoutButton" class="danger" type="button">LOG OUT</button>
+    <img id="imagePreview" class="preview" alt="Selected image preview">
+
+    <p class="status-note">
+      When editing a product, you can leave the picture empty
+      to keep the existing image.
+    </p>
+
+    <button id="saveButton" type="button">SAVE PRODUCT</button>
+    <button id="clearButton" class="secondary" type="button">
+      CLEAR FORM
+    </button>
+
+    <p id="status"></p>
+  </div>
+
+  <!-- PRODUCT MANAGEMENT -->
+  <div class="box">
+    <h2>Manage Products</h2>
+
+    <input id="search" type="search"
+    placeholder="Search products by name or category">
+
+    <div class="top-actions">
+      <button id="refreshProducts" class="secondary">
+        REFRESH PRODUCTS
+      </button>
+      <button id="logoutButton" class="danger">
+        LOG OUT
+      </button>
+    </div>
+
+    <div id="productList">Loading products...</div>
+  </div>
+
 </div>
 </div>
 
 <script>
 "use strict";
+
+/* SUPABASE SETTINGS */
 
 const SUPABASE_URL =
 "https://kvidafzibchbbmwwkfjk.supabase.co";
@@ -118,421 +229,684 @@ const ADMIN_USER_IDS = [
 "64e73ae8-b6d9-4c95-b286-1bf85fef4f4b"
 ];
 
+const BUCKET = "product-images";
+
+const db = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
+  : null;
+
 const el = id => document.getElementById(id);
 
-let db = null;
 let products = [];
 let editingId = null;
-let loginLocked = false;
+let editingImageUrl = null;
 let failedAttempts = 0;
+let loginLocked = false;
 let lockoutTimer = null;
+let lockoutSeconds = 0;
+let currentUser = null;
 
-function showLogin(message=""){
-el("loginBox").style.display="block";
-el("dashboard").style.display="none";
-el("loginStatus").textContent=message;
+/* MESSAGE HELPERS */
+
+function setStatus(message){
+  el("status").textContent = message;
 }
 
-function showError(message){
-el("loginStatus").textContent=message;
+function setLoginMessage(message){
+  el("loginStatus").textContent = message;
 }
+
+function money(value){
+  return "UGX " + Number(value || 0).toLocaleString("en-UG");
+}
+
+function isAdmin(user){
+  return !!user && ADMIN_USER_IDS.includes(user.id);
+}
+
+function showLogin(message){
+  el("loginBox").style.display = "block";
+  el("dashboard").style.display = "none";
+  setLoginMessage(message);
+}
+
+/* LOGIN LOCKOUT */
 
 function startLockout(){
-let seconds=30;
+  loginLocked = true;
+  lockoutSeconds = 30;
 
-loginLocked=true;
-el("email").disabled=true;
-el("password").disabled=true;
-el("loginButton").disabled=true;
+  el("email").disabled = true;
+  el("password").disabled = true;
+  el("loginButton").disabled = true;
 
-showError("Too many failed login details. Login disabled for 30 seconds.");
+  setLoginMessage(
+    "Too many failed login attempts. Try again in 30 seconds."
+  );
 
-lockoutTimer=setInterval(()=>{
-seconds--;
+  lockoutTimer = setInterval(()=>{
+    lockoutSeconds--;
 
-if(seconds<=0){
-clearInterval(lockoutTimer);
-lockoutTimer=null;
-loginLocked=false;
-failedAttempts=0;
+    if(lockoutSeconds <= 0){
+      clearInterval(lockoutTimer);
+      lockoutTimer = null;
+      loginLocked = false;
+      failedAttempts = 0;
 
-el("email").disabled=false;
-el("password").disabled=false;
-el("loginButton").disabled=false;
+      el("email").disabled = false;
+      el("password").disabled = false;
+      el("loginButton").disabled = false;
 
-showError("You can try logging in again.");
-}else{
-showError("Login disabled. Try again in "+seconds+" seconds.");
+      setLoginMessage("You can now try logging in again.");
+    }else{
+      setLoginMessage(
+        "Login temporarily disabled. " +
+        lockoutSeconds + " seconds remaining."
+      );
+    }
+  },1000);
 }
-},1000);
-}
+
+/* LOGIN */
 
 async function login(){
 
-if(loginLocked)return;
+  if(loginLocked) return;
 
-if(!db){
-showError("Supabase failed to load. Check your internet connection.");
-return;
+  const email = el("email").value.trim();
+  const password = el("password").value;
+
+  if(!email || !password){
+    setLoginMessage("Enter your email and password.");
+    return;
+  }
+
+  const button = el("loginButton");
+  button.disabled = true;
+  setLoginMessage("Checking administrator details...");
+
+  try{
+
+    const {data,error} = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if(error){
+
+      const message = String(error.message || "").toLowerCase();
+
+      if(
+        error.code === "invalid_credentials" ||
+        message.includes("invalid login credentials")
+      ){
+        failedAttempts++;
+
+        if(failedAttempts >= 5){
+          startLockout();
+          return;
+        }
+
+        setLoginMessage(
+          "Incorrect email or password. Attempt " +
+          failedAttempts + " of 5."
+        );
+        return;
+      }
+
+      throw error;
+    }
+
+    if(!isAdmin(data.user)){
+      await db.auth.signOut();
+      setLoginMessage("This account is not authorised as an administrator.");
+      return;
+    }
+
+    failedAttempts = 0;
+    currentUser = data.user;
+
+    await showDashboard();
+
+  }catch(error){
+    setLoginMessage("Login error: " + error.message);
+  }finally{
+    if(!loginLocked){
+      button.disabled = false;
+    }
+  }
 }
 
-const email=el("email").value.trim();
-const password=el("password").value;
-const button=el("loginButton");
-
-if(!email||!password){
-showError("Enter your email and password.");
-return;
-}
-
-button.disabled=true;
-showError("Checking login details...");
-
-try{
-
-const {data,error}=await db.auth.signInWithPassword({
-email,
-password
-});
-
-if(error)throw error;
-
-if(!data.user||!ADMIN_USER_IDS.includes(data.user.id)){
-await db.auth.signOut();
-throw new Error("This account is not authorised as KIIWA administrator.");
-}
-
-failedAttempts=0;
-showError("Login successful.");
-await showDashboard();
-
-}catch(error){
-
-failedAttempts++;
-
-if(failedAttempts>=1){
-startLockout();
-}else{
-showError("Login failed: "+error.message);
-}
-
-}finally{
-
-if(!loginLocked){
-button.disabled=false;
-}
-
-}
-}
+/* SESSION CHECK */
 
 async function checkLogin(){
 
-if(!db){
-showLogin("Supabase library failed to load. Check internet and reload.");
-return;
+  if(!db){
+    showLogin("Supabase failed to load. Check your internet connection.");
+    return;
+  }
+
+  try{
+
+    const {data,error} = await db.auth.getSession();
+
+    if(error) throw error;
+
+    const user = data.session?.user;
+
+    if(!user){
+      showLogin("Please log in as administrator.");
+      return;
+    }
+
+    if(!isAdmin(user)){
+      await db.auth.signOut();
+      showLogin("This account is not authorised.");
+      return;
+    }
+
+    currentUser = user;
+    await showDashboard();
+
+  }catch(error){
+    showLogin("Session error: " + error.message);
+  }
 }
 
-try{
-
-const {data,error}=await db.auth.getSession();
-
-if(error)throw error;
-
-const user=data.session?.user;
-
-if(!user){
-showLogin("Enter your administrator email and password.");
-return;
-}
-
-if(!ADMIN_USER_IDS.includes(user.id)){
-await db.auth.signOut();
-showLogin("This account is not authorised.");
-return;
-}
-
-await showDashboard();
-
-}catch(error){
-showLogin("Session error: "+error.message);
-}
-}
+/* DASHBOARD */
 
 async function showDashboard(){
-el("loginBox").style.display="none";
-el("dashboard").style.display="block";
-await loadProducts();
+
+  if(!isAdmin(currentUser)){
+    showLogin("Administrator access required.");
+    return;
+  }
+
+  el("loginBox").style.display = "none";
+  el("dashboard").style.display = "block";
+
+  await loadProducts();
 }
+
+/* LOGOUT */
 
 async function logout(){
-await db.auth.signOut();
-location.reload();
+
+  try{
+    const {error} = await db.auth.signOut();
+    if(error) throw error;
+  }catch(error){
+    alert("Logout error: " + error.message);
+  }
+
+  currentUser = null;
+  location.reload();
 }
 
-function resetForm(){
-editingId=null;
-el("productName").value="";
-el("description").value="";
-el("price").value="";
-el("category").value="";
-el("stock").value="1";
-el("availability").value="true";
-el("image").value="";
-el("formTitle").textContent="Add New Product";
-el("saveButton").textContent="SAVE PRODUCT";
-el("status").textContent="";
+/* IMAGE HELPERS */
+
+function validImage(file){
+
+  const allowed = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif"
+  ];
+
+  return file &&
+    allowed.includes(file.type) &&
+    file.size <= 5 * 1024 * 1024;
 }
+
+function imageStoragePath(url){
+
+  if(!url) return null;
+
+  try{
+    const parsed = new URL(url);
+    const prefix =
+      "/storage/v1/object/public/" + BUCKET + "/";
+
+    const index = parsed.pathname.indexOf(prefix);
+
+    if(index === -1) return null;
+
+    return decodeURIComponent(
+      parsed.pathname.substring(index + prefix.length)
+    );
+
+  }catch{
+    return null;
+  }
+}
+
+async function uploadImage(file){
+
+  const extension = file.type === "image/jpeg" ? "jpg" :
+    file.type.split("/")[1];
+
+  const path =
+    currentUser.id + "/" +
+    Date.now() + "-" +
+    crypto.randomUUID() + "." + extension;
+
+  const {error} = await db.storage
+    .from(BUCKET)
+    .upload(path,file,{
+      upsert:false,
+      contentType:file.type
+    });
+
+  if(error) throw error;
+
+  const {data} = db.storage
+    .from(BUCKET)
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
+async function removeOldImage(url){
+
+  const path = imageStoragePath(url);
+
+  if(!path) return;
+
+  const {error} = await db.storage
+    .from(BUCKET)
+    .remove([path]);
+
+  if(error){
+    console.warn("Old image could not be removed:",error.message);
+  }
+}
+
+/* FORM RESET */
+
+function resetForm(){
+
+  editingId = null;
+  editingImageUrl = null;
+
+  el("productName").value = "";
+  el("description").value = "";
+  el("price").value = "";
+  el("category").value = "";
+  el("stock").value = "1";
+  el("availability").value = "true";
+  el("image").value = "";
+
+  el("imagePreview").src = "";
+  el("imagePreview").style.display = "none";
+
+  el("formTitle").textContent = "Add New Product";
+  el("saveButton").textContent = "SAVE PRODUCT";
+
+  setStatus("");
+}
+
+/* IMAGE PREVIEW */
+
+el("image").addEventListener("change",()=>{
+
+  const file = el("image").files[0];
+  const preview = el("imagePreview");
+
+  if(!file){
+    preview.style.display = "none";
+    return;
+  }
+
+  if(!validImage(file)){
+    alert("Choose a JPG, PNG, WEBP or GIF image up to 5MB.");
+    el("image").value = "";
+    preview.style.display = "none";
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+});
+
+/* SAVE PRODUCT */
 
 async function saveProduct(){
 
-const name=el("productName").value.trim();
-const description=el("description").value.trim();
-const price=Number(el("price").value);
-const category=el("category").value.trim();
-const stock=Number(el("stock").value);
-const file=el("image").files[0];
-const button=el("saveButton");
+  if(!isAdmin(currentUser)){
+    setStatus("Administrator access required.");
+    return;
+  }
 
-if(!name||el("price").value===""||
-!Number.isFinite(price)||price<0||
-!Number.isInteger(stock)||stock<0){
-el("status").textContent="Enter a valid name, price and stock quantity.";
-return;
+  const name = el("productName").value.trim();
+  const description = el("description").value.trim();
+  const priceText = el("price").value;
+  const price = Number(priceText);
+  const category = el("category").value;
+  const stockText = el("stock").value;
+  const stock = Number(stockText);
+  const file = el("image").files[0];
+
+  if(!name || !category || priceText === "" ||
+    stockText === "" || !Number.isFinite(price) ||
+    price < 0 || !Number.isInteger(stock) || stock < 0){
+
+    setStatus("Enter a valid name, category, price and stock quantity.");
+    return;
+  }
+
+  if(file && !validImage(file)){
+    setStatus("Image must be JPG, PNG, WEBP or GIF and no larger than 5MB.");
+    return;
+  }
+
+  if(editingId === null && !file){
+    setStatus("Please select a product picture.");
+    return;
+  }
+
+  const button = el("saveButton");
+  button.disabled = true;
+  setStatus("Saving product...");
+
+  let newImageUrl = null;
+
+  try{
+
+    if(file){
+      newImageUrl = await uploadImage(file);
+    }
+
+    const product = {
+      name,
+      description,
+      price,
+      category,
+      stock,
+      is_available: el("availability").value === "true"
+    };
+
+    if(newImageUrl){
+      product.image_url = newImageUrl;
+    }
+
+    let result;
+
+    if(editingId !== null){
+
+      result = await db.from("products")
+        .update(product)
+        .eq("id",editingId)
+        .select("id")
+        .single();
+
+    }else{
+
+      result = await db.from("products")
+        .insert(product)
+        .select("id")
+        .single();
+    }
+
+    if(result.error) throw result.error;
+
+    if(newImageUrl && editingImageUrl){
+      await removeOldImage(editingImageUrl);
+    }
+
+    resetForm();
+
+    setStatus("Product saved successfully!");
+
+    await loadProducts();
+
+  }catch(error){
+
+    if(newImageUrl){
+      await removeOldImage(newImageUrl);
+    }
+
+    setStatus("Could not save product: " + error.message);
+
+  }finally{
+    button.disabled = false;
+  }
 }
 
-if(editingId===null&&!file){
-el("status").textContent="Please select a product picture.";
-return;
-}
-
-if(file&&!file.type.startsWith("image/")){
-el("status").textContent="Select a valid image.";
-return;
-}
-
-button.disabled=true;
-el("status").textContent="Saving product...";
-
-try{
-
-let image_url=null;
-
-if(file){
-
-const extension=file.name.includes(".")
-?file.name.split(".").pop().toLowerCase()
-:"jpg";
-
-const safeName=name.toLowerCase().replace(/[^a-z0-9]+/g,"-");
-const path=safeName+"-"+Date.now()+"."+extension;
-
-const {error:uploadError}=await db.storage
-.from("product-images")
-.upload(path,file,{
-upsert:false,
-contentType:file.type
-});
-
-if(uploadError)throw uploadError;
-
-image_url=db.storage
-.from("product-images")
-.getPublicUrl(path).data.publicUrl;
-}
-
-const product={
-name,
-description,
-price,
-category,
-stock,
-is_available:el("availability").value==="true"
-};
-
-if(image_url)product.image_url=image_url;
-
-const result=editingId!==null
-?await db.from("products").update(product).eq("id",editingId)
-:await db.from("products").insert(product);
-
-if(result.error)throw result.error;
-
-resetForm();
-el("status").textContent="Product saved successfully!";
-await loadProducts();
-
-}catch(error){
-el("status").textContent="Error: "+error.message;
-}finally{
-button.disabled=false;
-}
-}
+/* LOAD PRODUCTS */
 
 async function loadProducts(){
 
-el("productList").textContent="Loading products...";
+  if(!isAdmin(currentUser)) return;
 
-try{
+  el("productList").textContent = "Loading products...";
 
-const {data,error}=await db.from("products")
-.select("*")
-.order("created_at",{ascending:false});
+  try{
 
-if(error)throw error;
+    const {data,error} = await db.from("products")
+      .select("*")
+      .order("created_at",{ascending:false});
 
-products=data||[];
+    if(error) throw error;
 
-el("totalProducts").textContent=products.length;
-el("availableProducts").textContent=products.filter(p=>p.is_available).length;
-el("hiddenProducts").textContent=products.filter(p=>!p.is_available).length;
-el("lowStock").textContent=products.filter(p=>Number(p.stock)<=5).length;
+    products = data || [];
 
-displayProducts();
+    updateStatistics();
+    displayProducts();
 
-}catch(error){
-el("productList").textContent="Could not load products: "+error.message;
+  }catch(error){
+
+    el("productList").textContent =
+      "Could not load products: " + error.message;
+  }
 }
+
+/* STATISTICS */
+
+function updateStatistics(){
+
+  el("totalProducts").textContent = products.length;
+
+  el("availableProducts").textContent =
+    products.filter(p=>p.is_available === true).length;
+
+  el("hiddenProducts").textContent =
+    products.filter(p=>p.is_available === false).length;
+
+  el("lowStock").textContent =
+    products.filter(p=>Number(p.stock) <= 5).length;
 }
+
+/* DISPLAY PRODUCTS */
 
 function displayProducts(){
 
-const list=el("productList");
-const search=el("search").value.toLowerCase();
+  const list = el("productList");
+  const search = el("search").value.toLowerCase().trim();
 
-list.innerHTML="";
+  list.innerHTML = "";
 
-const filtered=products.filter(p=>
-(p.name||"").toLowerCase().includes(search)
-);
+  const filtered = products.filter(p=>
+    (p.name || "").toLowerCase().includes(search) ||
+    (p.category || "").toLowerCase().includes(search)
+  );
 
-if(!filtered.length){
-list.textContent="No matching products found.";
-return;
+  if(!filtered.length){
+    list.textContent = "No matching products found.";
+    return;
+  }
+
+  filtered.forEach(p=>{
+
+    const item = document.createElement("div");
+    item.className = "product";
+
+    const title = document.createElement("h3");
+    title.textContent = p.name || "Unnamed product";
+    item.appendChild(title);
+
+    if(p.image_url){
+
+      const img = document.createElement("img");
+      img.src = p.image_url;
+      img.alt = p.name || "Product image";
+      img.onerror = ()=>img.style.display = "none";
+
+      item.appendChild(img);
+    }
+
+    const details = document.createElement("p");
+    details.className = "product-details";
+
+    details.textContent =
+      "Price: " + money(p.price) +
+      " | Category: " + (p.category || "None") +
+      " | Stock: " + p.stock +
+      " | Status: " + (p.is_available ? "Available" : "Hidden");
+
+    item.appendChild(details);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const edit = document.createElement("button");
+    edit.textContent = "EDIT";
+    edit.onclick = ()=>editProduct(p);
+
+    const toggle = document.createElement("button");
+    toggle.className = "secondary";
+    toggle.textContent = p.is_available ? "HIDE" : "SHOW";
+    toggle.onclick = ()=>toggleProduct(p);
+
+    const del = document.createElement("button");
+    del.className = "danger";
+    del.textContent = "DELETE";
+    del.onclick = ()=>deleteProduct(p);
+
+    actions.append(edit,toggle,del);
+    item.appendChild(actions);
+
+    list.appendChild(item);
+  });
 }
 
-filtered.forEach(p=>{
-
-const item=document.createElement("div");
-item.className="product";
-
-const title=document.createElement("h3");
-title.textContent=p.name;
-item.appendChild(title);
-
-if(p.image_url){
-const img=document.createElement("img");
-img.src=p.image_url;
-img.alt=p.name;
-item.appendChild(img);
-}
-
-const details=document.createElement("p");
-details.textContent=
-"UGX "+Number(p.price).toLocaleString("en-UG")+
-" | "+(p.category||"No category")+
-" | Stock: "+p.stock+
-" | "+(p.is_available?"Available":"Hidden");
-
-item.appendChild(details);
-
-const actions=document.createElement("div");
-actions.className="actions";
-
-const edit=document.createElement("button");
-edit.textContent="EDIT";
-edit.onclick=()=>editProduct(p);
-actions.appendChild(edit);
-
-const toggle=document.createElement("button");
-toggle.className="secondary";
-toggle.textContent=p.is_available?"HIDE":"SHOW";
-toggle.onclick=()=>toggleProduct(p);
-actions.appendChild(toggle);
-
-const del=document.createElement("button");
-del.className="danger";
-del.textContent="DELETE";
-del.onclick=()=>deleteProduct(p.id);
-actions.appendChild(del);
-
-item.appendChild(actions);
-list.appendChild(item);
-
-});
-}
+/* EDIT PRODUCT */
 
 function editProduct(p){
 
-editingId=p.id;
-el("productName").value=p.name||"";
-el("description").value=p.description||"";
-el("price").value=p.price??"";
-el("category").value=p.category||"";
-el("stock").value=p.stock??0;
-el("availability").value=String(p.is_available);
-el("image").value="";
-el("formTitle").textContent="Edit Product";
-el("saveButton").textContent="UPDATE PRODUCT";
+  editingId = p.id;
+  editingImageUrl = p.image_url || null;
 
-window.scrollTo({top:0,behavior:"smooth"});
+  el("productName").value = p.name || "";
+  el("description").value = p.description || "";
+  el("price").value = p.price ?? "";
+  el("category").value = p.category || "";
+  el("stock").value = p.stock ?? 0;
+  el("availability").value = String(p.is_available);
+
+  el("image").value = "";
+
+  if(p.image_url){
+    el("imagePreview").src = p.image_url;
+    el("imagePreview").style.display = "block";
+  }else{
+    el("imagePreview").style.display = "none";
+  }
+
+  el("formTitle").textContent = "Edit Product";
+  el("saveButton").textContent = "UPDATE PRODUCT";
+
+  setStatus("Editing: " + p.name);
+
+  window.scrollTo({top:0,behavior:"smooth"});
 }
+
+/* HIDE / SHOW */
 
 async function toggleProduct(p){
 
-try{
+  if(!isAdmin(currentUser)) return;
 
-const {error}=await db.from("products")
-.update({is_available:!p.is_available})
-.eq("id",p.id);
+  try{
 
-if(error)throw error;
+    const {error} = await db.from("products")
+      .update({is_available:!p.is_available})
+      .eq("id",p.id);
 
-await loadProducts();
+    if(error) throw error;
 
-}catch(error){
-alert("Update failed: "+error.message);
-}
-}
+    await loadProducts();
 
-async function deleteProduct(id){
-
-if(!confirm("Delete this product permanently?"))return;
-
-try{
-
-const {error}=await db.from("products")
-.delete().eq("id",id);
-
-if(error)throw error;
-
-await loadProducts();
-
-}catch(error){
-alert("Delete failed: "+error.message);
-}
+  }catch(error){
+    alert("Could not update availability: " + error.message);
+  }
 }
 
-function start(){
+/* DELETE PRODUCT */
 
-if(!window.supabase||!window.supabase.createClient){
-showLogin("Supabase library did not load. Check your internet connection and reload.");
-return;
+async function deleteProduct(p){
+
+  if(!isAdmin(currentUser)) return;
+
+  if(!confirm(
+    "Permanently delete " + p.name + "?"
+  )) return;
+
+  try{
+
+    const {error} = await db.from("products")
+      .delete()
+      .eq("id",p.id);
+
+    if(error) throw error;
+
+    if(p.image_url){
+      await removeOldImage(p.image_url);
+    }
+
+    await loadProducts();
+
+    alert("Product deleted successfully.");
+
+  }catch(error){
+    alert("Could not delete product: " + error.message);
+  }
 }
 
-db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+/* BUTTON EVENTS */
 
 el("loginButton").addEventListener("click",login);
 el("saveButton").addEventListener("click",saveProduct);
 el("clearButton").addEventListener("click",resetForm);
 el("refreshButton").addEventListener("click",loadProducts);
+el("refreshProducts").addEventListener("click",loadProducts);
 el("logoutButton").addEventListener("click",logout);
 el("search").addEventListener("input",displayProducts);
 
-checkLogin();
+/* AUTHENTICATION CHANGES */
+
+if(db){
+  db.auth.onAuthStateChange((event,session)=>{
+
+    if(event === "SIGNED_OUT"){
+      currentUser = null;
+      showLogin("You have been logged out.");
+    }
+
+    if(session && !isAdmin(session.user)){
+      db.auth.signOut();
+    }
+  });
 }
 
-start();
-</script>
+/* START */
 
+if(db){
+  checkLogin();
+}else{
+  showLogin("Supabase could not load. Check your internet connection.");
+}
+
+</script>
 </body>
 </html>
