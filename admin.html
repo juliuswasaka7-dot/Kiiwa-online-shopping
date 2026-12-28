@@ -106,10 +106,17 @@ label{display:block;color:#e7bd55;margin-top:12px}
 </div>
 
 <script>
-const db = window.supabase.createClient(
-"https://kvidafzibchbbmwwkfjk.supabase.co",
-"sb_publishable_Fpo5zrlhPva-Al8L74bjxw_wfFtaKdO"
-);
+  let db = null;
+
+if (window.supabase && window.supabase.createClient) {
+  db = window.supabase.createClient(
+    "https://kvidafzibchbbmwwkfjk.supabase.co",
+    "sb_publishable_Fpo5zrlhPva-Al8L74bjxw_wfFtaKdO"
+  );
+} else {
+  document.getElementById("loginStatus").textContent =
+    "ERROR: Supabase library failed to load. Check your internet connection.";
+}
 
 const ADMIN_USER_IDS = [
 "357e1c68-8e06-46ca-a47a-987fb5a2a9d6",
