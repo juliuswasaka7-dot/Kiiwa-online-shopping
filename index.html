@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101010">
-  <link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
 <title>KIIWA ONLINE SHOPPING</title>
 
 <style>
@@ -27,12 +27,9 @@ nav a:hover{color:#e7bd55}
 
 .hero{
 padding:55px 7%;
-background: linear-gradient(120deg,#080808,#292319);
-display:grid;
-grid-template-columns:1fr 1fr;
-align-items:center;
-gap:25px;
-min-height:380px;
+background:linear-gradient(120deg,#080808,#292319);
+display:grid;grid-template-columns:1fr 1fr;
+align-items:center;gap:25px;min-height:380px;
 }
 .hero h1{font-size:clamp(30px,5vw,48px);color:#e7bd55;margin-bottom:18px}
 .hero p{line-height:1.8;margin-bottom:25px;font-size:18px}
@@ -45,66 +42,47 @@ padding:14px 23px;border-radius:6px;font-weight:bold;
 
 section{padding:45px 6%}
 .section-title{text-align:center;color:#e7bd55;font-size:28px;margin-bottom:28px}
+
 .categories{
-display:grid;
-grid-template-columns:repeat(3,minmax(0,1fr));
-gap:12px;
-width:100%;
+display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+gap:12px;width:100%;
 }
 
 .products{
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:15px;
-width:100%;
-}
-
-.product{
-width:100%;
-min-width:0;
-padding:12px;
-}
-
-.product img{
-width:100%;
-height:140px;
-object-fit:contain;
+display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+gap:15px;width:100%;
 }
 
 .category,.product,.cart-box{
-background:#1b1b1b;
-border:1px solid #383838;
-border-radius:10px;
-padding:15px;
-text-align:center;
+background:#1b1b1b;border:1px solid #383838;
+border-radius:10px;padding:15px;text-align:center;
 }
+
 .category img{width:100%;height:120px;object-fit:contain}
 .category h3{margin-top:10px}
 
-.search-area{max-width:600px;margin:0 auto 25px}
-.search-area input{
-width:100%;padding:14px;border-radius:7px;
-border:1px solid #777;background:#222;color:white;
-font-size:16px;
-}
-
+.product{width:100%;min-width:0}
 .product img{width:100%;height:155px;object-fit:contain}
 .product h3{margin:12px 0}
 .product p{color:#ccc}
 .price{color:#e7bd55;font-weight:bold;margin:12px 0;font-size:17px}
 
+.search-area{max-width:600px;margin:0 auto 25px}
+.search-area input{
+width:100%;padding:14px;border-radius:7px;
+border:1px solid #777;background:#222;color:white;font-size:16px;
+}
+
 .add-btn{
-background:#d5aa42;color:#111;
-padding:12px;border-radius:5px;width:100%;
+background:#d5aa42;color:#111;padding:12px;
+border-radius:5px;width:100%;
 }
 .add-btn:hover,.gold-btn:hover{background:#f1ce73}
 
 .cart-box{max-width:900px;margin:auto;text-align:left}
 .cart-item{
-display:flex;justify-content:space-between;
-align-items:center;gap:12px;
-padding:15px 0;border-bottom:1px solid #444;
-flex-wrap:wrap;
+display:flex;justify-content:space-between;align-items:center;
+gap:12px;padding:15px 0;border-bottom:1px solid #444;flex-wrap:wrap;
 }
 .cart-controls{display:flex;align-items:center;gap:9px}
 .small-btn{background:#d5aa42;color:#111;padding:7px 11px;border-radius:4px}
@@ -126,51 +104,44 @@ background:#159d50;color:white;padding:14px 18px;
 border-radius:30px;font-weight:bold;z-index:10;
 }
 
+.kiiwa-team{background:#101010;padding:35px 15px;width:100%}
+.kiiwa-team .team-header{text-align:center;margin-bottom:22px}
+.kiiwa-team .team-header h2{color:#e7bd55;font-size:24px}
+.kiiwa-team .team-header p{color:#ddd;margin-top:8px}
+.kiiwa-team .team-grid{
+display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+gap:15px;max-width:600px;margin:auto;
+}
+.kiiwa-team .team-card{
+background:#202020;border:1px solid #d5aa42;
+border-radius:12px;padding:10px;text-align:center;overflow:hidden;
+}
+.kiiwa-team .team-card img{
+width:100%;height:150px;object-fit:cover;border-radius:8px;
+}
+.kiiwa-team .team-card h3{color:#e7bd55;margin:10px 0 5px}
+.kiiwa-team .team-card p{color:#ddd;font-size:12px;margin-bottom:12px}
+.kiiwa-team .team-card a{
+display:block;background:#128c45;color:white;padding:10px 4px;
+border-radius:7px;font-size:12px;font-weight:bold;
+}
+
 @media(max-width:650px){
-
-.hero{
-grid-template-columns:1fr;
-text-align:center;
-padding:40px 6%;
-}
-
+.hero{grid-template-columns:1fr;text-align:center;padding:40px 6%}
 .hero img{max-height:190px}
-
 header{justify-content:center}
-
 nav{justify-content:center}
-
 section{padding:30px 5%}
-
-.categories{
-grid-template-columns:repeat(3,minmax(0,1fr));
-gap:8px;
-}
-
+.categories{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .category{padding:8px}
-
 .category img{height:85px}
-
 .category h3{font-size:12px}
-
-.products{
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:12px;
-}
-
+.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .product img{height:110px}
-
 .product h3{font-size:15px}
-
 .product p{font-size:13px}
-
 .price{font-size:15px}
-
-footer{
-width:100%;
-padding:25px 12px;
-}
-
+footer{width:100%;padding:25px 12px}
 }
 </style>
 </head>
@@ -187,7 +158,6 @@ padding:25px 12px;
 </nav>
 </header>
 
-<!-- HOMEPAGE BANNER -->
 <div class="hero" id="home">
 <div>
 <h1>WELCOME TO KIIWA ONLINE SHOPPING</h1>
@@ -197,93 +167,37 @@ padding:25px 12px;
 <img src="phones.webp" alt="Smartphones">
 </div>
 
-<!-- CATEGORIES -->
 <section id="categories">
 <h2 class="section-title">SHOP BY CATEGORY</h2>
-
 <div class="categories">
 
-<div class="category">
-<img src="phones.webp" alt="Smartphones">
-<h3>Smartphones</h3>
-</div>
+<div class="category"><img src="phones.webp" alt="Smartphones"><h3>Smartphones</h3></div>
+<div class="category"><img src="radios.jpeg" alt="Radio"><h3>Radios</h3></div>
+<div class="category"><img src="camera.webp" alt="Camera"><h3>Cameras</h3></div>
+<div class="category"><img src="bulbs.jpeg" alt="Bulbs"><h3>LED Bulbs</h3></div>
+<div class="category"><img src="earphones.webp" alt="Earphones"><h3>Earphones</h3></div>
+<div class="category"><img src="headsets.webp" alt="Headsets"><h3>Headsets</h3></div>
+<div class="category"><img src="sounds.jpeg" alt="Sounds"><h3>Sounds</h3></div>
+<div class="category"><img src="television.jpeg" alt="Televisions"><h3>Televisions</h3></div>
+<div class="category"><img src="usb.jpeg" alt="USB"><h3>USB</h3></div>
+<div class="category"><img src="microphone.jpeg" alt="Microphone"><h3>Microphone</h3></div>
+<div class="category"><img src="solar.jpeg" alt="Solar"><h3>Solar</h3></div>
+<div class="category"><img src="wires.jpeg" alt="Wires"><h3>Wires</h3></div>
+<div class="category"><img src="others.jpeg" alt="Others"><h3>Others</h3></div>
+<div class="category"><img src="services.jpeg" alt="Services"><h3>Services</h3></div>
 
-<div class="category">
-<img src="radios.jpeg" alt="Radio">
-<h3>Radios</h3>
-</div>
-
-<div class="category">
-<img src="camera.webp" alt="Camera">
-<h3>Cameras</h3>
-</div>
-
-<div class="category">
-<img src="bulbs.jpeg" alt="Bulbs">
-<h3>LED Bulbs</h3>
-</div>
-
-<div class="category">
-<img src="earphones.webp" alt="Earphones">
-<h3>Earphones</h3>
-</div>
-
-<div class="category">
-<img src="headsets.webp" alt="Headsets">
-<h3>Headsets</h3>
-</div>
-  
-<div class="category">
-<img src="sounds.jpeg" alt="Sounds">
-<h3>Sounds</h3>
-</div>
-
-<div class="category">
-<img src="television.jpeg" alt="Televisions">
-<h3>Televisions</h3>
-</div>
-  
-<div class="category">
-<img src="usb.jpeg" alt="USB">
-<h3>USB</h3>
-</div>
-
-<div class="category">
-<img src="microphone.jpeg" alt="Microphone">
-<h3>Microphone</h3>
-</div>
-
-<div class="category">
-<img src="solar.jpeg" alt="Solar">
-<h3>Solar</h3>
-</div>
-
-<div class="category">
-<img src="wires.jpeg" alt="Wires">
-<h3>Wires</h3>
-</div>
-
-<div class="category">
-<img src="others.jpeg" alt="Others">
-<h3>Others</h3>
-</div>
-
-<div class="category">
-<img src="services.jpeg" alt="Services">
-<h3>Services</h3>
-</div>
-  
 </div>
 </section>
 
-<!-- PRODUCTS -->
+<!-- ALL PRODUCTS USE ONE SHARED GRID -->
 <section id="products">
-  <div class="products">
+<h2 class="section-title">OUR PRODUCTS</h2>
 
 <div class="search-area">
 <input type="search" id="searchInput" placeholder="Search for products...">
-  <h2 class="section-title">NEW PRODUCTS FROM KIIWA</h2>
 </div>
+
+<div class="products" id="productsGrid">
 
 <div class="product" data-name="smartphone">
 <img src="phones.webp" alt="Smartphone">
@@ -324,8 +238,7 @@ padding:25px 12px;
 <div class="price">UGX 25,000</div>
 <button class="add-btn" onclick="addToCart('Earphones',25000)">ADD TO CART</button>
 </div>
-  
-  
+
 <div class="product" data-name="headsets">
 <img src="headsets.webp" alt="Headsets">
 <h3>Headsets</h3>
@@ -373,162 +286,73 @@ padding:25px 12px;
 <div class="price">UGX 21,000</div>
 <button class="add-btn" onclick="addToCart('Others',21000)">ADD TO CART</button>
 </div>
-  
-<h2 class="section-title">NEW PRODUCTS FROM KIIWA</h2>
 
-<div class="products" id="productsGrid">
-  <p style="color:#d5aa42;text-align:center;">
-    Loading KIIWA products...
-  </p>
 </div>
-  
+<p id="productStatus" style="text-align:center;color:#d5aa42;margin-top:18px"></p>
 </section>
-  <section id="services">
-<h2 class="section-title">OUR SERVICES</h2>
 
+<section id="services">
+<h2 class="section-title">OUR SERVICES</h2>
 <div class="category" style="max-width:500px;margin:auto">
 <img src="services.jpeg" alt="KIIWA Services">
-
 <h3>Need Our Services?</h3>
-
-<p style="margin:15px 0;color:#ccc">
-Contact KIIWA ONLINE SHOPPING directly on WhatsApp.
-</p>
-
-<a class="gold-btn"
-href="https://wa.me/256705603603?text=Hello%20KIIWA%20ONLINE%20SHOPPING%2C%20I%20would%20like%20to%20ask%20about%20your%20services."
-target="_blank">
-CONTACT US ON WHATSAPP
-</a>
+<p style="margin:15px 0;color:#ccc">Contact KIIWA ONLINE SHOPPING directly on WhatsApp.</p>
+<a class="gold-btn" href="https://wa.me/256705603603?text=Hello%20KIIWA%20ONLINE%20SHOPPING%2C%20I%20would%20like%20to%20ask%20about%20your%20services." target="_blank" rel="noopener">CONTACT US ON WHATSAPP</a>
 </div>
-  </section>
+</section>
 
-<!-- SHOPPING CART -->
 <section id="cart">
 <h2 class="section-title">YOUR SHOPPING CART 🛒</h2>
-
 <div class="cart-box">
 <div id="cartItems"></div>
-
 <div class="cart-total" id="cartTotal">Total: UGX 0</div>
-
 <div class="cart-actions">
 <button class="checkout-btn" onclick="checkout()">CHECKOUT ON WHATSAPP</button>
 <button class="clear-btn" onclick="clearCart()">CLEAR CART</button>
 </div>
 </div>
 </section>
-<!-- KIIWA TEAM SECTION -->
-<style>
-.kiiwa-team {
-  background:#101010;
-  padding:35px 15px;
-  width:100%;
-}
-.kiiwa-team .team-header {
-  text-align:center;
-  margin-bottom:22px;
-}
-.kiiwa-team .team-header h2 {
-  color:#e7bd55;
-  font-size:24px;
-}
-.kiiwa-team .team-header p {
-  color:#ddd;
-  margin-top:8px;
-}
-.kiiwa-team .team-grid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:15px;
-  max-width:600px;
-  margin:auto;
-}
-.kiiwa-team .team-card {
-  background:#202020;
-  border:1px solid #d5aa42;
-  border-radius:12px;
-  padding:10px;
-  text-align:center;
-  overflow:hidden;
-}
-.kiiwa-team .team-card img {
-  width:100%;
-  height:150px;
-  object-fit:cover;
-  border-radius:8px;
-}
-.kiiwa-team .team-card h3 {
-  color:#e7bd55;
-  margin:10px 0 5px;
-}
-.kiiwa-team .team-card p {
-  color:#ddd;
-  font-size:12px;
-  margin-bottom:12px;
-}
-.kiiwa-team .team-card a {
-  display:block;
-  background:#128c45;
-  color:white;
-  padding:10px 4px;
-  border-radius:7px;
-  text-decoration:none;
-  font-size:12px;
-  font-weight:bold;
-}
-</style>
 
 <section id="our-team" class="kiiwa-team">
-  <div class="team-header">
-    <h2>MEET OUR TEAM</h2>
-    <p>The people behind KIIWA ONLINE SHOPPING</p>
-  </div>
-
-  <div class="team-grid">
-    <div class="team-card">
-      <img src="./ask me about kiiwa 2.png" alt="DAGLAS">
-      <h3>DAGLAS</h3>
-      <p>Official KIIWA Team Member</p>
-      <a href="https://wa.me/256704916033" target="_blank">
-        WhatsApp 0704916033
-      </a>
-    </div>
-
-    <div class="team-card">
-      <img src="./ask me about kiiwa.png" alt="JULIUS">
-      <h3>JULIUS</h3>
-      <p>Official KIIWA Team Member</p>
-      <a href="https://wa.me/256746899575" target="_blank">
-        WhatsApp 0746899575
-      </a>
-    </div>
-  </div>
+<div class="team-header">
+<h2>MEET OUR TEAM</h2>
+<p>The people behind KIIWA ONLINE SHOPPING</p>
+</div>
+<div class="team-grid">
+<div class="team-card">
+<img src="./ask me about kiiwa 2.png" alt="DAGLAS">
+<h3>DAGLAS</h3>
+<p>Official KIIWA Team Member</p>
+<a href="https://wa.me/256704916033" target="_blank" rel="noopener">WhatsApp 0704916033</a>
+</div>
+<div class="team-card">
+<img src="./ask me about kiiwa.png" alt="JULIUS">
+<h3>JULIUS</h3>
+<p>Official KIIWA Team Member</p>
+<a href="https://wa.me/256746899575" target="_blank" rel="noopener">WhatsApp 0746899575</a>
+</div>
+</div>
 </section>
-<!-- END KIIWA TEAM SECTION -->
 
 <footer>
 <h3 style="color:#e7bd55">KIIWA ONLINE SHOPPING</h3>
 <p>Technology Meets Quality.</p>
 <p>Quality products at affordable prices.</p>
 <p>WhatsApp: 0705603603</p>
-  <p>By Julius pro ug 0746 899 575<p>
+<p>By Julius pro ug 0746 899 575</p>
 <p>© 2026 KIIWA ONLINE SHOPPING. All Rights Reserved.</p>
 </footer>
 
-<a class="whatsapp-float" href="https://wa.me/256705603603" target="_blank">WhatsApp Us</a>
+<a class="whatsapp-float" href="https://wa.me/256705603603" target="_blank" rel="noopener">WhatsApp Us</a>
 
 <script>
-
-// SAFE SHOPPING CART INITIALIZATION
 let cart = [];
 
 try {
 const savedCart = JSON.parse(localStorage.getItem("kiiwaCart"));
 if (Array.isArray(savedCart)) {
 cart = savedCart.filter(item =>
-item &&
-typeof item.name === "string" &&
+item && typeof item.name === "string" &&
 Number.isFinite(Number(item.price)) &&
 Number.isFinite(Number(item.quantity)) &&
 Number(item.quantity) > 0
@@ -548,13 +372,11 @@ localStorage.setItem("kiiwaCart",JSON.stringify(cart));
 
 function addToCart(name,price) {
 let item = cart.find(product => product.name === name);
-
 if(item) {
 item.quantity++;
 } else {
-cart.push({name:name,price:price,quantity:1});
+cart.push({name:name,price:Number(price),quantity:1});
 }
-
 saveCart();
 renderCart();
 alert(name + " added to your cart!");
@@ -566,15 +388,16 @@ let total = 0;
 let count = 0;
 
 if(cart.length === 0) {
-alert("Your cart is empty. Add products first.");
+container.innerHTML = '<div class="empty">Your cart is empty. Add products to begin shopping.</div>';
+document.getElementById("cartTotal").textContent = "Total: UGX 0";
+document.getElementById("cartCount").textContent = "0";
 return;
 }
 
 container.innerHTML = cart.map((item,index) => {
-
-let subtotal = item.price * item.quantity;
+let subtotal = Number(item.price) * Number(item.quantity);
 total += subtotal;
-count += item.quantity;
+count += Number(item.quantity);
 
 return `
 <div class="cart-item">
@@ -582,20 +405,15 @@ return `
 <strong>${item.name}</strong><br>
 <span style="color:#e7bd55">${money(item.price)} each</span>
 </div>
-
 <div class="cart-controls">
 <button class="small-btn" onclick="changeQuantity(${index},-1)">−</button>
 <strong>${item.quantity}</strong>
 <button class="small-btn" onclick="changeQuantity(${index},1)">+</button>
 <button class="small-btn remove-btn" onclick="removeItem(${index})">Remove</button>
 </div>
-
 <div><strong>${money(subtotal)}</strong></div>
-</div>
-`;
-
+</div>`;
 }).join("");
-}
 
 document.getElementById("cartTotal").textContent = "Total: " + money(total);
 document.getElementById("cartCount").textContent = count;
@@ -603,13 +421,8 @@ document.getElementById("cartCount").textContent = count;
 
 function changeQuantity(index,change) {
 if(!cart[index]) return;
-
 cart[index].quantity += change;
-
-if(cart[index].quantity <= 0) {
-cart.splice(index,1);
-}
-
+if(cart[index].quantity <= 0) cart.splice(index,1);
 saveCart();
 renderCart();
 }
@@ -622,7 +435,6 @@ renderCart();
 
 function clearCart() {
 if(cart.length === 0) return;
-
 if(confirm("Are you sure you want to clear your cart?")) {
 cart = [];
 saveCart();
@@ -633,13 +445,14 @@ renderCart();
 function checkout() {
 if(cart.length === 0) {
 alert("KIIWA ONLINE SHOPPING SAYS: Your cart is empty. Add products first.");
+return;
 }
 
 let total = 0;
 let message = "Hello KIIWA ONLINE SHOPPING! I would like to place this order:\n\n";
 
 cart.forEach(item => {
-let subtotal = item.price * item.quantity;
+let subtotal = Number(item.price) * Number(item.quantity);
 total += subtotal;
 message += item.name + " x " + item.quantity + " = " + money(subtotal) + "\n";
 });
@@ -647,122 +460,113 @@ message += item.name + " x " + item.quantity + " = " + money(subtotal) + "\n";
 message += "\nTOTAL: " + money(total);
 message += "\n\nPlease confirm my order. Thank you.";
 
-window.open(
-"https://wa.me/256705603603?text=" + encodeURIComponent(message),
-"_blank"
-);
+window.open("https://wa.me/256705603603?text=" + encodeURIComponent(message),"_blank");
 }
 
-// PRODUCT SEARCH
+// Search all products, including products added by admin
 document.getElementById("searchInput").addEventListener("input",function() {
-let search = this.value.toLowerCase();
+let search = this.value.toLowerCase().trim();
 
-document.querySelectorAll(".product").forEach(product => {
-product.style.display =
-product.dataset.name.includes(search) ? "block" : "none";
+document.querySelectorAll("#productsGrid .product").forEach(product => {
+let name = (product.dataset.name || "").toLowerCase();
+let text = product.textContent.toLowerCase();
+product.style.display = (name.includes(search) || text.includes(search)) ? "" : "none";
 });
 });
 
-// DISPLAY CART
 renderCart();
-
 </script>
+
 <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then(function () {
-        console.log("KIIWA offline mode activated");
-      })
-      .catch(function (error) {
-        console.log("KIIWA offline error:", error);
-      });
-  });
+window.addEventListener("load",function() {
+navigator.serviceWorker.register("./service-worker.js")
+.catch(error => console.log("KIIWA offline error:",error));
+});
 }
 </script>
-    
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 const KIIWA_SUPABASE_URL = "https://kvidafzibchbbmwwkfjk.supabase.co";
-
-const KIIWA_SUPABASE_KEY = "sb_publishable_Fpo5zrlhPva-Al8L74bjxw_wfFtaKdO";
+const KIIWA_SUPABASE_KEY = "sb_publishable_Fpo5zrlhPva-Al8L74bjxw_wFfTaKdO";
 
 const kiiwaDB = window.supabase.createClient(
-  KIIWA_SUPABASE_URL,
-  KIIWA_SUPABASE_KEY
+KIIWA_SUPABASE_URL,
+KIIWA_SUPABASE_KEY
 );
 
 async function loadKiiwaProducts() {
-  const grid = document.getElementById("productsGrid");
+const grid = document.getElementById("productsGrid");
+const status = document.getElementById("productStatus");
 
-  if (!grid) return;
+try {
+const {data,error} = await kiiwaDB
+.from("products")
+.select("id,name,description,price,image_url,category,stock,is_available")
+.eq("is_available",true)
+.order("created_at",{ascending:false});
 
-  grid.innerHTML = "Loading KIIWA products...";
+if(error) throw error;
 
-  const { data, error } = await kiiwaDB
-    .from("products")
-    .select("id, name, description, price, image_url, category, stock, is_available")
-    .eq("is_available", true)
-    .order("created_at", { ascending: false });
+// Keep the original products already in the grid.
+// Add dashboard products alongside them.
+if(data && data.length > 0) {
+data.forEach(product => {
+const card = document.createElement("div");
+card.className = "product";
+card.dataset.name = (product.name || "").toLowerCase();
 
-  if (error) {
-    console.error("KIIWA product loading error:", error);
-    grid.innerHTML =
-      '<p style="color:#d5aa42;text-align:center;">Unable to load products. Please try again later.</p>';
-    return;
-  }
+if(product.image_url) {
+const img = document.createElement("img");
+img.src = product.image_url;
+img.alt = product.name || "KIIWA product";
+img.loading = "lazy";
+card.appendChild(img);
+}
 
-  grid.innerHTML = "";
+const name = document.createElement("h3");
+name.textContent = product.name || "Unnamed product";
+card.appendChild(name);
 
-  if (!data || data.length === 0) {
-    grid.innerHTML =
-      '<p style="color:#d5aa42;text-align:center;">New products coming soon!</p>';
-    return;
-  }
+const description = document.createElement("p");
+description.textContent = product.description || "";
+card.appendChild(description);
 
-  data.forEach(product => {
-    const card = document.createElement("div");
-    card.className = "product";
-    card.dataset.name = (product.name || "").toLowerCase();
+const price = document.createElement("div");
+price.className = "price";
+price.textContent = money(product.price || 0);
+card.appendChild(price);
 
-    if (product.image_url) {
-      const img = document.createElement("img");
-      img.src = product.image_url;
-      img.alt = product.name || "KIIWA product";
-      img.loading = "lazy";
-      card.appendChild(img);
-    }
+const button = document.createElement("button");
+button.className = "add-btn";
+button.textContent = "ADD TO CART";
+button.addEventListener("click",function() {
+addToCart(product.name,Number(product.price));
+});
 
-    const name = document.createElement("h3");
-    name.textContent = product.name || "Unnamed product";
-    card.appendChild(name);
+card.appendChild(button);
+grid.appendChild(card);
+});
+}
 
-    const description = document.createElement("p");
-    description.textContent = product.description || "";
-    card.appendChild(description);
+if(status) {
+status.textContent = data && data.length
+? "More products from KIIWA have been added above."
+: "New products coming soon!";
+}
 
-    const price = document.createElement("div");
-    price.className = "price";
-    price.textContent =
-      "UGX " + Number(product.price || 0).toLocaleString("en-UG");
-    card.appendChild(price);
-
-    const button = document.createElement("button");
-    button.className = "add-btn";
-    button.textContent = "Add to Cart";
-
-    button.addEventListener("click", function () {
-      addToCart(product.name, Number(product.price));
-    });
-
-    card.appendChild(button);
-    grid.appendChild(card);
-  });
+} catch(error) {
+console.error("KIIWA product loading error:",error);
+if(status) {
+status.textContent = "Some new products could not be loaded. Please try again later.";
+}
+}
 }
 
 loadKiiwaProducts();
 </script>
 
 </body>
-  </html>
+</html>
