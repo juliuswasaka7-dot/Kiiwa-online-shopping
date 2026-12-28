@@ -329,10 +329,15 @@ async function loadProducts(){
     .order("created_at",{ascending:false});
 
   if(error){
-    console.error(error);
-    statusText.textContent =
-      "Unable to load products. Please check the Supabase connection and database policies.";
-    return;
+  console.error("KIIWA SUPABASE ERROR:", error);
+
+  statusText.textContent =
+    "ERROR: " + error.message +
+    " | CODE: " + error.code +
+    " | DETAILS: " + (error.details || "None") +
+    " | HINT: " + (error.hint || "None");
+
+  return;
   }
 
   products = data || [];
