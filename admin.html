@@ -270,7 +270,10 @@ const db = window.supabase.createClient(
 );
 
 // EXISTING ADMIN ACCOUNT
-const ADMIN_USER_ID = "357e1c68-8e06-46ca-a47a-987fb5a2a9d6";
+const ADMIN_USER_IDS = [
+  "357e1c68-8e06-46ca-a47a-987fb5a2a9d6",
+  "2459dc37-e646-4cde-8c23-251bbbeb82ff"
+];
 
 let editingId = null;
 
@@ -333,7 +336,7 @@ async function checkLogin() {
     return;
   }
 
-  if (data.user.id !== ADMIN_USER_ID) {
+  if (!ADMIN_USER_IDS.includes(data.user.id))
 
     await db.auth.signOut();
 
