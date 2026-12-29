@@ -318,35 +318,147 @@ function renderProducts(){
   });
 }
 
+const KIIWA_DB_NAME = "kiiwa-offline-products";
+const KIIWA_DB_VERSION = 2;
+
+function openKiiwaDB(){
+  return new Promise((resolve,reject)=>{
+    const request = indexedDB.open(
+      KIIWA_DB_NAME,
+      KIIWA_DB_VERSION
+    );
+
+    request.onupgradeneeded = event=>{
+      const database = event.target.result;
+
+      if(!database.objectStoreNames.contains("availableProducts")){
+        database.createObjectStore("availableProducts",{
+          keyPath:"id"
+        });
+      }
+
+      if(!database.objectStoreNames.contains("allProducts")){
+        database.createObjectStore("allProducts",{
+          keyPath:"id"
+        });
+      }
+    };
+
+    request.onsuccess = ()=>resolve(request.result);
+    request.onerror = ()=>reject(request.error);
+  });
+}
+
+async function saveKiiwaProducts(storeName,data){
+  const database = await openKiiwaDB();
+
+  return new Promise((resolve,reject)=>{
+    const transaction = database.transaction(
+      storeName,
+      "readwrite"
+    );
+
+    const store = transaction.objectStore(storeName);
+
+    store.clear();
+
+    data.forEach(product=>{
+      store.put(product);
+    });
+
+    transaction.oncomplete = ()=>{
+      database.close();
+      resolve();
+    };
+
+    transaction.onerror = ()=>{
+      database.close();
+      reject(transaction.error);
+    };
+  });
+}
+
+async function getKiiwaProducts(storeName){
+  const database = await openKiiwaDB();
+
+  return new Promise((resolve,reject)=>{
+    const transaction = database.transaction(
+      storeName,
+      "readonly"
+    );
+
+    const request = transaction.objectStore(storeName).getAll();
+
+    request.onsuccess = ()=>{
+      database.close();
+      resolve(request.result || []);
+    };
+
+    request.onerror = ()=>{
+      database.close();
+      reject(request.error);
+    };
+  });
+}
+
 async function loadProducts(){
   statusText.textContent = "Loading products...";
   grid.innerHTML = "";
 
-  const {data,error} = await db
-    .from("products")
-    .select("id,name,description,price,image_url,category,stock,is_available")
-    .eq("is_available",true)
-    .order("created_at",{ascending:false});
+  try{
+    if(!navigator.onLine){
+      throw new Error("You are offline");
+    }
 
-  if(error){
-  console.error("KIIWA SUPABASE ERROR:", error);
+    const {data,error} = await db
+      .from("products")
+      .select("id,name,description,price,image_url,category,stock,is_available")
+      .eq("is_available",true)
+      .order("created_at",{ascending:false});
 
-  statusText.textContent =
-    "ERROR: " + error.message +
-    " | CODE: " + error.code +
-    " | DETAILS: " + (error.details || "None") +
-    " | HINT: " + (error.hint || "None");
+    if(error) throw error;
 
-  return;
+    products = data || [];
+
+    await saveKiiwaProducts(
+      "availableProducts",
+      products
+    );
+
+    statusText.textContent = products.length
+      ? products.length + " products available"
+      : "No products have been added yet.";
+
+    renderProducts();
+
+  }catch(error){
+
+    console.log("KIIWA offline:",error.message);
+
+    try{
+      products = await getKiiwaProducts(
+        "availableProducts"
+      );
+
+      products = products.filter(
+        product=>product.is_available === true
+      );
+
+      statusText.textContent =
+        products.length
+        ? products.length + " saved products (offline)"
+        : "No saved products. Connect to the internet first.";
+
+      renderProducts();
+
+    }catch(storageError){
+      console.error(storageError);
+      statusText.textContent =
+        "Could not load saved products.";
+    }
   }
-
-  products = data || [];
-  statusText.textContent = products.length
-    ? products.length + " products available"
-    : "No products have been added yet.";
-
-  renderProducts();
 }
+
 
 function addToCart(id){
   const product = products.find(p=>String(p.id)===String(id));
