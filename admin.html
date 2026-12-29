@@ -232,7 +232,18 @@ const ADMIN_USER_IDS = [
 const BUCKET = "product-images";
 
 const db = window.supabase
-  ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
+  ? window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY,
+      {
+        auth: {
+          storage: window.sessionStorage,
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      }
+    )
   : null;
 
 const el = id => document.getElementById(id);
