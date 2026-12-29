@@ -1,9 +1,10 @@
 
-const CACHE_NAME = "kiiwa-shop-v2";
+const CACHE_NAME = "kiiwa-shop-v3";
 
 const APP_FILES = [
   "./",
   "./index.html",
+  "./admin.html",
   "./manifest.json",
   "./phones.webp",
   "./radios.jpeg",
@@ -22,8 +23,6 @@ const APP_FILES = [
   "./wires.jpeg"
 ];
 
-const APP_URL = new URL("./index.html", self.registration.scope).href;
-
 self.addEventListener("install", event => {
   event.waitUntil(
     (async () => {
@@ -32,7 +31,12 @@ self.addEventListener("install", event => {
       await Promise.all(
         APP_FILES.map(async file => {
           try {
-            await cache.add(new URL(file, self.registration.scope).href);
+            const url = new URL(
+              file,
+              self.registration.scope
+            ).href;
+
+            await cache.add(url);
           } catch (error) {
             console.warn("Could not cache:", file);
           }
@@ -71,11 +75,21 @@ self.addEventListener("fetch", event => {
     request.method !== "GET" ||
     url.origin !== self.location.origin ||
     !url.href.startsWith(self.registration.scope)
-  ) return;
+  ) {
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
+        const isAdminPage =
+          url.pathname.endsWith("/admin.html");
+
+        const fallbackUrl = new URL(
+          isAdminPage ? "./admin.html" : "./index.html",
+          self.registration.scope
+        ).href;
+
         try {
           const response = await fetch(request);
 
@@ -85,10 +99,11 @@ self.addEventListener("fetch", event => {
           }
 
           return response;
+
         } catch (error) {
           return (
             await caches.match(request) ||
-            await caches.match(APP_URL) ||
+            await caches.match(fallbackUrl) ||
             Response.error()
           );
         }
@@ -103,20 +118,29 @@ self.addEventListener("fetch", event => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request);
 
-      const networkUpdate = fetch(request).then(response => {
-        if (response.ok) {
-          cache.put(request, response.clone());
-        }
-        return response;
-      });
-
       if (cached) {
-        event.waitUntil(networkUpdate.catch(() => {}));
+        event.waitUntil(
+          fetch(request)
+            .then(response => {
+              if (response.ok) {
+                return cache.put(request, response.clone());
+              }
+            })
+            .catch(() => {})
+        );
+
         return cached;
       }
 
       try {
-        return await networkUpdate;
+        const response = await fetch(request);
+
+        if (response.ok) {
+          await cache.put(request, response.clone());
+        }
+
+        return response;
+
       } catch (error) {
         return Response.error();
       }
