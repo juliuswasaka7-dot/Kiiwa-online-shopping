@@ -907,6 +907,40 @@ if(db){
   showLogin("Supabase could not load. Check your internet connection.");
 }
 
+
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  let refreshing = false;
+
+  navigator.serviceWorker.addEventListener(
+    "controllerchange", () => {
+      if (!refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
+    }
+  );
+
+  window.addEventListener("load", async () => {
+    try {
+      const registration =
+        await navigator.serviceWorker.register(
+          "./service-worker.js",
+          { updateViaCache: "none" }
+        );
+
+      await registration.update();
+
+      console.log("KIIWA ADMIN: Latest version checked.");
+
+    } catch (error) {
+      console.error("Admin offline update failed:", error);
+    }
+  });
+}
 </script>
 </body>
 </html>
+
