@@ -1,6 +1,7 @@
-const CACHE_NAME = "kiiwa-shop-v1";
 
-const FILES_TO_CACHE = [
+const CACHE_NAME = "kiiwa-shop-v2";
+
+const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.json",
@@ -12,40 +13,113 @@ const FILES_TO_CACHE = [
   "./headsets.webp",
   "./sounds.jpeg",
   "./television.jpeg",
-  "./banner.jpeg"
+  "./banner.jpeg",
+  "./microphone.jpeg",
+  "./others.jpeg",
+  "./solar.jpeg",
+  "./services.jpeg",
+  "./usb.jpeg",
+  "./wires.jpeg"
 ];
+
+const APP_URL = new URL("./index.html", self.registration.scope).href;
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(FILES_TO_CACHE);
-    })
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+
+      await Promise.all(
+        APP_FILES.map(async file => {
+          try {
+            await cache.add(new URL(file, self.registration.scope).href);
+          } catch (error) {
+            console.warn("Could not cache:", file);
+          }
+        })
+      );
+
+      await self.skipWaiting();
+    })()
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys.filter(key => key !== CACHE_NAME)
-            .map(key => caches.delete(key))
-      )
-    )
+    (async () => {
+      const keys = await caches.keys();
+
+      await Promise.all(
+        keys
+          .filter(key =>
+            key.startsWith("kiiwa-shop-") &&
+            key !== CACHE_NAME
+          )
+          .map(key => caches.delete(key))
+      );
+
+      await self.clients.claim();
+    })()
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
+  const request = event.request;
+  const url = new URL(request.url);
+
+  if (
+    request.method !== "GET" ||
+    url.origin !== self.location.origin ||
+    !url.href.startsWith(self.registration.scope)
+  ) return;
+
+  if (request.mode === "navigate") {
+    event.respondWith(
+      (async () => {
+        try {
+          const response = await fetch(request);
+
+          if (response.ok) {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(request, response.clone());
+          }
+
+          return response;
+        } catch (error) {
+          return (
+            await caches.match(request) ||
+            await caches.match(APP_URL) ||
+            Response.error()
+          );
+        }
+      })()
+    );
+
+    return;
+  }
 
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request).then(response => {
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+
+      const networkUpdate = fetch(request).then(response => {
+        if (response.ok) {
+          cache.put(request, response.clone());
+        }
         return response;
-      }).catch(() => {
-        return caches.match("./index.html");
       });
-    })
+
+      if (cached) {
+        event.waitUntil(networkUpdate.catch(() => {}));
+        return cached;
+      }
+
+      try {
+        return await networkUpdate;
+      } catch (error) {
+        return Response.error();
+      }
+    })()
   );
 });
