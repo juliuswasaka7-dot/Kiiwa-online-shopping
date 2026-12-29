@@ -675,15 +675,101 @@ async function saveProduct(){
 
 /* LOAD PRODUCTS */
 
-async function loadProducts(){
 
+const KIIWA_DB_NAME = "kiiwa-offline-products";
+const KIIWA_DB_VERSION = 2;
+
+function openKiiwaDB(){
+  return new Promise((resolve,reject)=>{
+    const request = indexedDB.open(
+      KIIWA_DB_NAME,
+      KIIWA_DB_VERSION
+    );
+
+    request.onupgradeneeded = event=>{
+      const database = event.target.result;
+
+      if(!database.objectStoreNames.contains("availableProducts")){
+        database.createObjectStore("availableProducts",{
+          keyPath:"id"
+        });
+      }
+
+      if(!database.objectStoreNames.contains("allProducts")){
+        database.createObjectStore("allProducts",{
+          keyPath:"id"
+        });
+      }
+    };
+
+    request.onsuccess = ()=>resolve(request.result);
+    request.onerror = ()=>reject(request.error);
+  });
+}
+
+async function saveKiiwaProducts(storeName,data){
+  const database = await openKiiwaDB();
+
+  return new Promise((resolve,reject)=>{
+    const transaction = database.transaction(
+      storeName,
+      "readwrite"
+    );
+
+    const store = transaction.objectStore(storeName);
+    store.clear();
+
+    data.forEach(product=>{
+      store.put(product);
+    });
+
+    transaction.oncomplete = ()=>{
+      database.close();
+      resolve();
+    };
+
+    transaction.onerror = ()=>{
+      database.close();
+      reject(transaction.error);
+    };
+  });
+}
+
+async function getKiiwaProducts(storeName){
+  const database = await openKiiwaDB();
+
+  return new Promise((resolve,reject)=>{
+    const transaction = database.transaction(
+      storeName,
+      "readonly"
+    );
+
+    const request = transaction.objectStore(storeName).getAll();
+
+    request.onsuccess = ()=>{
+      database.close();
+      resolve(request.result || []);
+    };
+
+    request.onerror = ()=>{
+      database.close();
+      reject(request.error);
+    };
+  });
+}
+
+async function loadProducts(){
   if(!isAdmin(currentUser)) return;
 
   el("productList").textContent = "Loading products...";
 
   try{
+    if(!navigator.onLine){
+      throw new Error("You are offline");
+    }
 
-    const {data,error} = await db.from("products")
+    const {data,error} = await db
+      .from("products")
       .select("*")
       .order("created_at",{ascending:false});
 
@@ -691,15 +777,33 @@ async function loadProducts(){
 
     products = data || [];
 
+    await saveKiiwaProducts(
+      "allProducts",
+      products
+    );
+
     updateStatistics();
     displayProducts();
 
   }catch(error){
 
-    el("productList").textContent =
-      "Could not load products: " + error.message;
+    console.log("KIIWA admin offline:",error.message);
+
+    try{
+      products = await getKiiwaProducts("allProducts");
+
+      updateStatistics();
+      displayProducts();
+
+    }catch(storageError){
+      console.error(storageError);
+
+      el("productList").textContent =
+        "No saved products available. Connect to the internet first.";
+    }
   }
 }
+
 
 /* STATISTICS */
 
